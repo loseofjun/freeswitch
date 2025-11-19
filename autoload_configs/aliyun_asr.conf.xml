@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<configuration description="aliyun asr configuration" name="aliyun_asr.conf">
+  <settings>
+      <param name="server_url" value="wss://nls-gateway.aliyuncs.com/ws/v1"/>
+
+	  <param name="Access-Key-Id" value="LTAI5tCLxy*****xeSCnoEWG32"/>
+	  <param name="Access-Key-Secret" value="5yAH9q4******MnLsC9j*******"/>
+	  <param name="App-Key" value="d2JF******GS036i"/>
+	  <param name="ws_conn_timeout_ms" value="9000"/>
+	  <param name="sample_rate" value="8000"/>
+	  <!--  16000 or 8000  -->
+	  <param name="log_asr_response" value="1"/>
+	  <param name="Parse-Json" value="1"/>
+	  <param name="ws_conn_retry_max" value="1"/>
+	  <param name="write_pcm_enable" value="0"/>	  
+  </settings>
+</configuration>

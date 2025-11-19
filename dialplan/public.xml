@@ -1,0 +1,132 @@
+<!--
+    NOTICE:
+
+    This context is usually accessed via the external sip profile listening on port 5080.
+    
+    It is recommended to have separate inbound and outbound contexts.  Not only for security
+    but clearing up why you would need to do such a thing.  You don't want outside un-authenticated
+    callers hitting your default context which allows dialing calls thru your providers and results 
+    in Toll Fraud.
+-->
+
+<!-- http://wiki.freeswitch.org/wiki/Dialplan_XML -->
+<include>
+  <context name="public">
+<extension name="inbound_to_ivr" continue="false">
+  <condition field="destination_number" expression="^9999999$">  <!-- 匹配被叫号码9999999 -->
+    <action application="answer"/>  <!-- 应答呼叫 -->
+    <action application="sleep" data="500"/>  <!-- 等待500ms让连接稳定 -->
+    <!-- 启用inband DTMF检测，同时支持RFC2833 -->
+    <action application="start_dtmf"/>
+    <!-- 设置DTMF类型为自动检测 -->
+    <action application="set" data="dtmf_type=rfc2833"/>
+    <action application="set" data="call_direction=inbound"/>
+    <action application="set" data="ivr_option=menu"/>
+    <action application="set" data="callee_number=${destination_number}"/>
+    <action application="set" data="agent_extension="/>
+    <!-- 阶段1：电话接通回调 -->
+    <action application="curl" data="$${recording_callback_url}?uuid=${uuid}&amp;session_id=${session_id}&amp;caller_number=${caller_id_number}&amp;callee_number=${callee_number}&amp;agent_extension=${agent_extension}&amp;ivr_option=${ivr_option}&amp;call_direction=${call_direction}&amp;callback_stage=answered"/>
+    <!-- 设置挂断回调 -->
+    <action application="set" data="api_hangup_hook=curl $${recording_callback_url}?uuid=${uuid}&amp;session_id=${session_id}&amp;caller_number=${caller_id_number}&amp;callee_number=${callee_number}&amp;agent_extension=${agent_extension}&amp;ivr_option=${ivr_option}&amp;call_direction=${call_direction}&amp;recording_path=${recording_path}&amp;recording_url=${recording_url}&amp;recording_format=${recording_format}&amp;duration_sec=${billsec}&amp;duration=${billsec}&amp;record_seconds=${billsec}&amp;hangup_cause=${hangup_cause}&amp;callback_stage=hangup"/>
+    <action application="ivr" data="emergency_policy"/>  <!-- 进入IVR菜单 -->
+  </condition>
+</extension>  
+<!-- 路由分机1001的呼叫 -->
+<extension name="route_to_1001">
+  <!-- 匹配目的地号码为1001 -->
+  <condition field="destination_number" expression="^1001$" break="on-false">
+    <!-- 将外部来话转到 default 上下文的本地用户，以避免 routing loop -->
+    <action application="bridge" data="user/1001@${domain_name}"/>
+    <!-- 可选：若1001未注册，播放“无人接听”提示音 -->
+    <action application="playback" data="ivr/8000/NoAnswer.wav"/>
+    <!-- 播放提示音后挂断 -->
+    <action application="hangup"/>
+  </condition>
+</extension>
+<extension name="route_to_1002">
+  <!-- 匹配目的地号码为1002 -->
+  <condition field="destination_number" expression="^1002$">
+    <!-- 将外部来话转到 default 上下文的本地用户，以避免 routing loop -->
+    <action application="bridge" data="user/1002@${domain_name}"/>
+    <!-- 若桥接失败（如分机未接），播放忙音或提示音 -->
+    <action application="playback" data="ivr/8000/NoAnswer.wav"/>
+    <!-- 播放完成后挂断 -->
+    <action application="hangup"/>
+  </condition>
+</extension>
+
+<extension name="ivr_option_1">
+  <condition field="destination_number" expression="^ivr_option_1$">
+    <action application="set" data="RECORD_STEREO=false"/>
+    <action application="set" data="ivr_option=1"/>
+    <action application="set" data="agent_extension=1001"/>
+    <action application="set" data="callee_number=${agent_extension}"/>
+    <action application="set" data="call_direction=inbound"/>
+    <action application="set" data="recording_format=wav"/>
+    <action application="set" data="recording_base_path=$${recordings_dir}"/>
+    <action application="set" data="recording_file=${strftime(%Y-%m-%d)}/${strftime(%H)}/${uuid}_${caller_id_number}_${destination_number}.wav"/>
+    <action application="set" data="recording_path=${recording_base_path}/${recording_file}"/>
+    <action application="set" data="recording_url=${recording_path}"/>
+    <!-- 阶段2：转接到坐席回调 -->
+    <action application="curl" data="$${recording_callback_url}?uuid=${uuid}&amp;session_id=${session_id}&amp;caller_number=${caller_id_number}&amp;callee_number=${callee_number}&amp;agent_extension=${agent_extension}&amp;ivr_option=${ivr_option}&amp;call_direction=${call_direction}&amp;callback_stage=transfer_to_agent"/>
+    <!-- 更新挂断回调（使用最新的变量值） -->
+    <action application="set" data="api_hangup_hook=curl $${recording_callback_url}?uuid=${uuid}&amp;session_id=${session_id}&amp;caller_number=${caller_id_number}&amp;callee_number=${callee_number}&amp;agent_extension=${agent_extension}&amp;ivr_option=${ivr_option}&amp;call_direction=${call_direction}&amp;recording_path=${recording_path}&amp;recording_url=${recording_url}&amp;recording_format=${recording_format}&amp;duration_sec=${billsec}&amp;duration=${billsec}&amp;record_seconds=${billsec}&amp;hangup_cause=${hangup_cause}&amp;callback_stage=hangup"/>
+    <!-- 开始录音 -->
+    <action application="record_session" data="${recording_base_path}/${recording_file}"/>
+    <action application="set" data="transfer_ringback=$${hold_music}"/>
+    <action application="set" data="hangup_after_bridge=true"/>
+    <action application="set" data="continue_on_fail=false"/>
+    <!-- 阶段3：坐席接听回调（在bridge参数中设置） -->
+    <action application="bridge" data="{execute_on_answer='curl $${recording_callback_url}?uuid=${uuid}&amp;session_id=${session_id}&amp;caller_number=${caller_id_number}&amp;callee_number=${callee_number}&amp;agent_extension=${agent_extension}&amp;ivr_option=${ivr_option}&amp;call_direction=${call_direction}&amp;callback_stage=agent_answered'}user/1001@${domain_name}"/>
+  </condition>
+</extension>
+
+<extension name="ivr_option_2">
+  <condition field="destination_number" expression="^ivr_option_2$">
+    <action application="set" data="RECORD_STEREO=false"/>
+    <action application="set" data="ivr_option=2"/>
+    <action application="set" data="agent_extension=1002"/>
+    <action application="set" data="callee_number=${agent_extension}"/>
+    <action application="set" data="call_direction=inbound"/>
+    <action application="set" data="recording_format=wav"/>
+    <action application="set" data="recording_base_path=$${recordings_dir}"/>
+    <action application="set" data="recording_file=${strftime(%Y-%m-%d)}/${strftime(%H)}/${uuid}_${caller_id_number}_${destination_number}.wav"/>
+    <action application="set" data="recording_path=${recording_base_path}/${recording_file}"/>
+    <action application="set" data="recording_url=${recording_path}"/>
+    <!-- 阶段2：转接到坐席回调 -->
+    <action application="curl" data="$${recording_callback_url}?uuid=${uuid}&amp;session_id=${session_id}&amp;caller_number=${caller_id_number}&amp;callee_number=${callee_number}&amp;agent_extension=${agent_extension}&amp;ivr_option=${ivr_option}&amp;call_direction=${call_direction}&amp;callback_stage=transfer_to_agent"/>
+    <!-- 更新挂断回调（使用最新的变量值） -->
+    <action application="set" data="api_hangup_hook=curl $${recording_callback_url}?uuid=${uuid}&amp;session_id=${session_id}&amp;caller_number=${caller_id_number}&amp;callee_number=${callee_number}&amp;agent_extension=${agent_extension}&amp;ivr_option=${ivr_option}&amp;call_direction=${call_direction}&amp;recording_path=${recording_path}&amp;recording_url=${recording_url}&amp;recording_format=${recording_format}&amp;duration_sec=${billsec}&amp;duration=${billsec}&amp;record_seconds=${billsec}&amp;hangup_cause=${hangup_cause}&amp;callback_stage=hangup"/>
+    <!-- 开始录音 -->
+    <action application="record_session" data="${recording_base_path}/${recording_file}"/>
+    <action application="set" data="transfer_ringback=$${hold_music}"/>
+    <action application="set" data="hangup_after_bridge=true"/>
+    <action application="set" data="continue_on_fail=false"/>
+    <!-- 阶段3：坐席接听回调（在bridge参数中设置） -->
+    <action application="bridge" data="{execute_on_answer='curl $${recording_callback_url}?uuid=${uuid}&amp;session_id=${session_id}&amp;caller_number=${caller_id_number}&amp;callee_number=${callee_number}&amp;agent_extension=${agent_extension}&amp;ivr_option=${ivr_option}&amp;call_direction=${call_direction}&amp;callback_stage=agent_answered'}user/1002@${domain_name}"/>
+  </condition>
+</extension>
+   <extension name="inbound_acd"> 
+          <condition field="destination_number"  expression="^(\d{7,13})$" >
+              <action application="set" data="inherit_codec=true"/>
+              <action application="answer" />
+	      <action application="start_dtmf"/>
+              <action application="export" data="RECORD_STEREO=true"/>
+	      <action application="set" data="RECORD_STEREO=true"/>
+	      <action application="log" data="INFO ${uuid}  caller=${caller_id_number}, callee=$1 " />
+              <action application="log" data="INFO local_media_port=${local_media_port}, remote_media_port=${remote_media_port}, local_video_port=${local_video_port}, remote_video_port=${remote_video_port}" />
+	      <action application="set" data="record_sample_rate=8000"/>
+              <action application="set" data="RECORD_STEREO=false"/>
+              <action application="set" data="continue_on_fail=true"/>
+              <action application="set" data="hangup_after_bridge=false"/>
+              <action application="set" data="record-time=${strftime(%Y%m%d%H%M%S)}" />              
+	      <action application="set" data="groupId=1"/>
+	      <action application="set" data="send_silence_when_idle=-1"/>
+              <action application="curl" data="http://127.0.0.1:8880/call-center/inboundProcessor?remote_video_port=${remote_video_port}&amp;local-media-port=${local_media_port}&amp;uuid=${uuid}&amp;caller=${caller_id_number}&amp;callee=$1&amp;load-test-uuid=${uuid}&amp;wav-file=${wav-file}&amp;group-id=${groupId}"/>
+              <action application="park" />
+          </condition>
+      </extension>
+
+     
+  </context>
+</include>

@@ -1,0 +1,27 @@
+<include>
+  <menu name="emergency_policy" 
+context="public"
+        greet-long="ivr/8000/welcome.wav"  <!-- 首次播放的长提示音 -->
+        greet-short="ivr/8000/welcome_short.wav"  <!-- 超时/重试时的短提示音 -->
+        invalid-sound="ivr/8000/invalid.wav"  <!-- 无效按键提示音 -->
+        exit-sound="ivr/8000/goodbye.wav"  <!-- 挂断时的提示音 -->
+        timeout="10000"  <!-- 按键超时时间（毫秒） -->
+        inter-digit-timeout="3000"  <!-- 按键间超时（毫秒） -->
+        max-failures="3"  <!-- 最大无效按键次数 -->
+        max-timeouts="3"  <!-- 最大超时次数 -->
+        digit-len="1">  <!-- 按键长度 -->
+
+    <!-- 1. 紧急救助（按1 → 转接1001，修正目标分机） -->
+    <entry action="menu-exec-app" digits="1" param="transfer ivr_option_1 XML public"/>
+    
+    <!-- 2. 政策咨询（按2 → 转接1002） -->
+    <entry action="menu-exec-app" digits="2" param="transfer ivr_option_2 XML public"/>
+    
+    <!-- 3. 重听提示（按*） -->
+    <entry action="menu-exec-app" digits="*" param="playback ivr/8000/welcome_short.wav"/>
+    
+    <!-- 4. 挂断（按#） -->
+    <entry action="menu-exit" digits="#" param=""/>
+
+  </menu>
+</include>

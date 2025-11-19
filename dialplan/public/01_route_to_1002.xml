@@ -1,0 +1,15 @@
+<!-- 路径：conf/dialplan/public/01_route_to_1002.xml -->
+<include>
+  <!-- 为分机1002添加专属路由，匹配“拨打1002”的请求 -->
+  <extension name="route_to_ext_1002" continue="false">
+    <!-- 条件：精确匹配目标号码为1002（避免与其他号码冲突） -->
+    <condition field="destination_number" expression="^1002$" break="on-false"/>
+    <!-- 动作1：将呼叫桥接至 default 上下文本地用户，避免 routing loop -->
+    <action application="bridge" data="user/1002@${domain_name}"/>
+    <!-- 动作2：若1002分机无人接听（30秒超时），播放“无人接听”提示音 -->
+    <action application="set" data="bridge_answer_timeout=30"/>
+    <action application="playback" data="ivr/8000/no_one_answer.wav"/>
+    <!-- 动作3：播放提示音后挂断呼叫 -->
+    <action application="hangup"/>
+  </extension>
+</include>

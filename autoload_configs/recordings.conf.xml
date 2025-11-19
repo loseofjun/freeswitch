@@ -1,0 +1,12 @@
+<!-- 
+  警告：此文件仅用于测试，FreeSWITCH 不会读取此配置！
+  这是一个无效的配置文件，创建它不会改变录音文件权限。
+-->
+<configuration name="recordings.conf" description="Recordings Configuration - NOT SUPPORTED">
+  <settings>
+    <!-- 以下参数不会被 FreeSWITCH 读取和应用 -->
+    <param name="dir-permissions" value="0755"/>
+    <param name="file-permissions" value="0644"/>
+  </settings>
+</configuration>
+

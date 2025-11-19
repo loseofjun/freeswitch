@@ -1,0 +1,7 @@
+<extension name="route_to_1002">
+  <condition field="destination_number" expression="^1002$">
+    <action application="bridge" data="sofia/internal/1002@10.1.1.210"/>
+    <!-- 若分机 1002 未注册，可添加失败处理（如播放提示音） -->
+    <action application="playback" data="ivr/8000/NoAnswer.wav" condition="${bridge_result} != SUCCESS"/>
+  </condition>
+</extension>

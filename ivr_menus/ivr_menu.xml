@@ -1,0 +1,30 @@
+<include>
+  <!-- IVR 菜单名称：emergency_policy（唯一标识，调用时使用） -->
+  <menu name="emergency_policy"
+        greet-long="ivr/8000/welcome.wav"  <!-- 首次进入播放的完整提示 -->
+        greet-short="ivr/8000/welcom_short.wav"  <!-- 超时/重听时的简短提示 -->
+        invalid-sound="ivr/8000/invalid.wav"  <!-- 无效按键提示 -->
+        exit-sound="ivr/8000/goodbye.wav"  <!-- 挂断前的结束语 -->
+        timeout="5"  <!-- 按键超时时间（秒），超过则播放 greet-short -->
+        max-failures="3"  <!-- 最大无效按键次数，超过则挂断 -->
+        max-timeouts="3">  <!-- 最大超时次数，超过则挂断 -->
+
+    <!-- 1. 紧急救助（按1触发） -->
+    <entry action="menu-exec-app" digits="1" param="bridge queue/emergency_team@public"/>
+    <!-- 说明：按1后，将呼叫桥接到名为“emergency_team”的坐席队列（需提前配置队列） -->
+
+    <!-- 2. 政策咨询（按2触发） -->
+    <entry action="menu-exec-app" digits="2" param="bridge queue/policy_consult@public"/>
+    <!-- 说明：按2后，将呼叫桥接到名为“policy_consult”的坐席队列 -->
+
+    <!-- 3. 重听提示（按*触发，可选） -->
+    <entry action="menu-exec-app" digits="*" param="playback ivr/8000/welcom_short.wav"/>
+
+    <!-- 4. 挂断（按#触发，可选） -->
+    <entry action="menu-exit" digits="#" param=""/>
+
+    <!-- 5. 超时处理（无按键时，播放 greet-short 并重试） -->
+    <entry action="menu-timeout" digits="#" param="5"/>  <!-- 超时5秒后重放简短提示 -->
+
+  </menu>
+</include>

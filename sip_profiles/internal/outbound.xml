@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!-- 网关，对接模式， 62159690是外显号码 --><include>
+        
+    <gateway name="outbound">
+                
+        <param name="realm" value="10.1.1.181:5060"/>
+                
+        <param name="caller-id-in-from" value="false"/>
+        	
+        
+        <param name="register" value="false"/>
+        		
+	
+        <param name="origination_caller_id_number" value="007"/>
+        	
+        <param name="origination_caller_id_name" value="007"/>
+        	
+        <param name="effective_caller_id_number" value="007"/>
+        	
+        <param name="effective_caller_id_name" value="007"/>
+        	
+	<param name="username" value="1000"/>
+
+         
+    </gateway>
+    
+</include>

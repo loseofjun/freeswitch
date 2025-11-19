@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<configuration description="aliyun tts configuration" name="aliyun_tts.conf">
+  <settings>
+      <param name="server_url" value="wss://nls-gateway-cn-beijing.aliyuncs.com/ws/v1"/>
+	  <param name="ws_conn_timeout_ms" value="9000"/>
+	  <param name="sample_rate" value="16000"/>
+	  <param name="access_key_id" value="LTAI5tG41LcvS******7"/>
+	  <param name="access_key_secret" value="qjVdaLmeg*****wdtXXtRic"/>
+	  <param name="app_key" value="hVipar*****dvYI"/>
+	  <param name="voice_name" value="aixia"/>
+	  <param name="voice_volume" value="50"/>
+	  <param name="write_pcm_enable" value="0"/>
+  </settings>
+</configuration>

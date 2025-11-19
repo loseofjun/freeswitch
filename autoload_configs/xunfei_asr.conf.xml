@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<configuration description="xunfei_asr configuration" name="xunfei_asr.conf">
+  <settings>
+      <param name="server_url" value="wss://rtasr.xfyun.cn/v1/ws"/>
+	  <param name="App-ID" value="5425**********"/>
+	  <param name="API-Secret" value=""/>
+	  <param name="API-Key" value="d1183b61a7dd0h160**********"/>	  
+	  <param name="ws_conn_timeout_ms" value="9000"/>
+	  <param name="sample_rate" value="16000"/>
+	  <param name="log_asr_response" value="1"/>
+	  <param name="Parse-Json" value="1"/>
+	  <param name="ws_conn_retry_max" value="1"/>
+	  <param name="write_pcm_enable" value="1"/>	  
+  </settings>
+</configuration>

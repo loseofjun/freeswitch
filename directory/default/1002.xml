@@ -1,0 +1,16 @@
+<!-- 示例：1002.xml -->
+<include>
+  <user id="1002">
+    <params>
+      <param name="password" value="Gy220006_!@#456&*((#)"/>          <!-- SIP 密码 -->
+      <param name="vm-password" value="Gy220006_!@#456&*((#)"/>       <!-- 语音邮箱密码 -->
+      <param name="user_context" value="default"/>
+    </params>
+    <variables>
+      <variable name="toll_allow" value="domestic,international,local"/> <!-- 呼叫权限 -->
+      <variable name="accountcode" value="1002"/>    <!-- 账户代码 -->
+      <variable name="jsonrpc-allowed-methods" value="verto,originate,bridge,transfer,conference,hangup,hold,unhold,dtmf,info"/>
+      <variable name="jsonrpc-allowed-event-channels" value="demo,conference,presence"/>
+    </variables>
+  </user>
+</include>

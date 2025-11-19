@@ -1,0 +1,20 @@
+<include>
+  <!-- 紧急救助队列 -->
+  <queue name="emergency_team" id="1">
+    <param name="strategy" value="round-robin"/>  <!-- 轮询分配坐席 -->
+    <param name="timeout" value="20"/>  <!-- 坐席响铃超时20秒 -->
+    <members>
+      <member type="agent" id="1001" dynamic="true"/>  <!-- 坐席分机1001 -->
+    </members>
+  </queue>
+
+  <!-- 政策咨询队列 -->
+  <queue name="policy_consult" id="2">
+    <param name="strategy" value="longest-idle"/>  <!-- 分配给最久未接电话的坐席 -->
+
+    <param name="timeout" value="30"/>  <!-- 坐席响铃超时30秒 -->
+    <members>
+      <member type="agent" id="1001" dynamic="true"/>  <!-- 坐席分机1003 -->
+    </members>
+  </queue>
+</include>

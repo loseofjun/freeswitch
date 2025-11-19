@@ -1,0 +1,16 @@
+<!-- 用户配置：1003.xml -->
+<include>
+  <user id="1003">
+    <params>
+      <param name="password" value="Gy220006_!@#456&*((#)"/>          <!-- SIP 密码 -->
+      <param name="vm-password" value="Gy220006_!@#456&*((#)"/>       <!-- 语音邮箱密码 -->
+      <param name="user_context" value="default"/>
+    </params>
+    <variables>
+      <variable name="toll_allow" value="domestic,international,local"/> <!-- 呼叫权限 -->
+      <variable name="accountcode" value="1003"/>    <!-- 账户代码 -->
+      <variable name="effective_caller_id_name" value="用户1003"/> <!-- 主叫显示名称 -->
+      <variable name="effective_caller_id_number" value="1003"/> <!-- 主叫显示号码 -->
+    </variables>
+  </user>
+</include>
