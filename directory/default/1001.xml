@@ -9,7 +9,7 @@
     <variables>
       <variable name="toll_allow" value="domestic,international,local"/> <!-- 呼叫权限 -->
       <variable name="accountcode" value="1001"/>    <!-- 账户代码 -->
-      <variable name="jsonrpc-allowed-methods" value="verto,originate,bridge,transfer,conference,hangup,hold,unhold,dtmf,info"/>
+      <variable name="jsonrpc-allowed-methods" value="verto.invite,verto.answer,verto.bye,verto.modify,verto.info,verto.display,verto.media,verto.attach,verto.punt"/>
       <variable name="jsonrpc-allowed-event-channels" value="demo,conference,presence"/>
     </variables>
   </user>
